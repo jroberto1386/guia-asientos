@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Esquema de Combinaciones Contables</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: #005a9c;
+            text-align: center;
+            border-bottom: 2px solid #005a9c;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #007bff;
+            background-color: #e7f3ff;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 30px;
+        }
+        h3 {
+            color: #196ecf;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+            margin-top: 20px;
+        }
+        .combinaciones-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            padding-left: 0;
+            list-style: none;
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            /* --- INICIO DE CAMBIOS --- */
+            cursor: pointer;
+            user-select: none; /* Evita seleccionar texto al hacer click */
+            position: relative; /* Para el indicador */
+            padding-bottom: 35px; /* Espacio para el indicador */
+            /* --- FIN DE CAMBIOS --- */
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .cargo {
+            color: #d9534f; /* Rojo para cargos (débitos) */
+            font-weight: bold;
+        }
+        .abono {
+            color: #5cb85c; /* Verde para abonos (créditos) */
+            font-weight: bold;
+        }
+        .formula {
+            font-size: 1.1em;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+        .ejemplo {
+            /* --- INICIO DE CAMBIOS --- */
+            display: none; /* Oculto por defecto */
+            /* --- FIN DE CAMBIOS --- */
+            font-style: italic;
+            font-size: 0.9em;
+            color: #555;
+            border-top: 1px dashed #eee;
+            padding-top: 8px;
+            margin-top: 10px;
+            /* --- INICIO DE CAMBIOS --- */
+            transition: all 0.3s ease; /* Transición suave */
+            /* --- FIN DE CAMBIOS --- */
+        }
+        /* --- INICIO DE CAMBIOS --- */
+        .ejemplo.visible {
+            display: block; /* Se muestra al hacer click */
+        }
+        /* --- FIN DE CAMBIOS --- */
+        .simbolo {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .aumenta { color: #5cb85c; } /* Verde para aumentos */
+        .disminuye { color: #d9534f; } /* Rojo para disminuciones */
+
+        /* --- INICIO DE CAMBIOS --- */
+        /* Estilos para el bloque de introducción */
+        .intro-text {
+            background-color: #fdfdfd;
+            border-left: 4px solid #007bff;
+            padding: 10px 15px;
+            margin-bottom: 25px;
+            font-size: 0.95em;
+            line-height: 1.7;
+        }
+        
+        /* Estilos para el asiento contable */
+        .asiento {
+            margin-top: 12px;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .asiento-header {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            font-weight: bold;
+            font-size: 0.9em;
+            color: #333;
+            margin-bottom: 5px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 3px;
+        }
+        .header-cargo {
+            text-align: right;
+            padding-right: 5px;
+        }
+        .header-abono {
+            text-align: right;
+            padding-right: 5px;
+        }
+        .asiento-linea {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            font-size: 0.95em;
+            margin-bottom: 3px;
+        }
+        .cuenta.indent {
+            padding-left: 20px;
+        }
+        .cargo-monto {
+            text-align: right;
+            color: #d9534f;
+            padding-right: 5px;
+        }
+        .abono-monto {
+            text-align: right;
+            color: #5cb85c;
+            padding-right: 5px;
+        }
+        /* --- FIN DE CAMBIOS --- */
+
+        /* --- INICIO DE CAMBIOS --- */
+        /* Indicador de "clic para ver más" */
+        .card::after {
+            content: '(ver ejemplo)';
+            position: absolute;
+            bottom: 10px;
+            left: 15px;
+            font-size: 0.8em;
+            color: #007bff;
+            font-weight: bold;
+        }
+        /* Cambiar indicador cuando está abierto */
+        .card.abierto::after {
+            content: '(ocultar ejemplo)';
+            color: #d9534f;
+        }
+        /* --- FIN DE CAMBIOS --- */
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Esquema de Combinaciones Contables</h1>
+
+        <!-- --- INICIO DE CAMBIOS --- -->
+        <div class="intro-text">
+            <p>¡Bienvenido a la guía interactiva de asientos contables!</p>
+            <p>La contabilidad se basa en el principio de la <strong>partida doble</strong>: para cada transacción, el total de los <strong>Cargos (Débitos)</strong> debe ser igual al total de los <strong>Abonos (Créditos)</strong>, manteniendo la ecuación $Activo = Pasivo + Patrimonio$ en equilibrio.</p>
+            <p>Haz clic en <strong>(ver ejemplo)</strong> en cualquier tarjeta para desplegar la transacción y su asiento contable correspondiente.</p>
+        </div>
+        <!-- --- FIN DE CAMBIOS --- -->
+
+        <!-- ================================================== -->
+        <h2>1. Hechos Permutativos (Sin afectar Resultados)</h2>
+        <p>Solo cambian la composición del Activo, Pasivo o Patrimonio, pero no afectan la utilidad o pérdida.</p>
+        <ul class="combinaciones-grid">
+
+            <li class="card">
+                <!-- --- INICIO DE CAMBIOS --- -->
+                <div class="formula">
+                    <span class="aumenta simb">&uarr;</span> Activo (Cargo) = <span class="disminuye simb">&darr;</span> Activo (Abono)
+                </div>
+                <div class="ejemplo">
+                    <strong>Ej:</strong> Compra de mobiliario al contado.
+                    <div class="asiento">
+                        <div class="asiento-header">
+                            <span class="cuenta">Cuenta</span>
+                            <span class="header-cargo">Cargo</span>
+                            <span class="header-abono">Abono</span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta">Mobiliario y Equipo</span>
+                            <span class="cargo-monto">$10,000</span>
+                            <span class="abono-monto"></span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta indent">Bancos</span>
+                            <span class="cargo-monto"></span>
+                            <span class="abono-monto">$10,000</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- --- FIN DE CAMBIOS --- -->
+            </li>
+
+            <li class="card">
+                <div class="formula">
+                    <span class="aumenta simb">&uarr;</span> Activo (Cargo) = <span class="aumenta simb">&uarr;</span> Pasivo (Abono)
+                </div>
+                <div class="ejemplo">
+                    <strong>Ej:</strong> Compra de mercancía a crédito.
+                    <!-- --- INICIO DE CAMBIOS --- -->
+                    <div class="asiento">
+                        <div class="asiento-header">
+                            <span class="cuenta">Cuenta</span>
+                            <span class="header-cargo">Cargo</span>
+                            <span class="header-abono">Abono</span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta">Inventarios</span>
+                            <span class="cargo-monto">$5,000</span>
+                            <span class="abono-monto"></span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta indent">Proveedores</span>
+                            <span class="cargo-monto"></span>
+                            <span class="abono-monto">$5,000</span>
+                        </div>
+                    </div>
+                    <!-- --- FIN DE CAMBIOS --- -->
+                </div>
+            </li>
+
+            <li class="card">
+                <div class="formula">
+                    <span class="disminuye simb">&darr;</span> Pasivo (Cargo) = <span class="disminuye simb">&darr;</span> Activo (Abono)
+                </div>
+                <div class="ejemplo">
+                    <strong>Ej:</strong> Pago de una deuda a un proveedor.
+                    <!-- --- INICIO DE CAMBIOS --- -->
+                    <div class="asiento">
+                        <div class="asiento-header">
+                            <span class="cuenta">Cuenta</span>
+                            <span class="header-cargo">Cargo</span>
+                            <span class="header-abono">Abono</span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta">Proveedores</span>
+                            <span class="cargo-monto">$2,000</span>
+                            <span class="abono-monto"></span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta indent">Bancos</span>
+                            <span class="cargo-monto"></span>
+                            <span class="abono-monto">$2,000</span>
+                        </div>
+                    </div>
+                    <!-- --- FIN DE CAMBIOS --- -->
+                </div>
+            </li>
+            
+            <li class="card">
+                <div class="formula">
+                    <span class="aumenta simb">&uarr;</span> Activo (Cargo) = <span class="aumenta simb">&uarr;</span> Patrimonio (Capital)
+                </div>
+                <div class="ejemplo">
+                    <strong>Ej:</strong> Aportación de un socio en efectivo.
+                    <!-- --- INICIO DE CAMBIOS --- -->
+                    <div class="asiento">
+                        <div class="asiento-header">
+                            <span class="cuenta">Cuenta</span>
+                            <span class="header-cargo">Cargo</span>
+                            <span class="header-abono">Abono</span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta">Bancos</span>
+                            <span class="cargo-monto">$50,000</span>
+                            <span class="abono-monto"></span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta indent">Capital Social</span>
+                            <span class="cargo-monto"></span>
+                            <span class="abono-monto">$50,000</span>
+                        </div>
+                    </div>
+                    <!-- --- FIN DE CAMBIOS --- -->
+                </div>
+            </li>
+
+            <li class="card">
+                <div class="formula">
+                    <span class="disminuye simb">&darr;</span> Pasivo (Cargo) = <span class="aumenta simb">&uarr;</span> Pasivo (Abono)
+                </div>
+                <div class="ejemplo">
+                    <strong>Ej:</strong> Refinanciar deuda (mover de corto a largo plazo).
+                    <!-- --- INICIO DE CAMBIOS --- -->
+                    <div class="asiento">
+                        <div class="asiento-header">
+                            <span class="cuenta">Cuenta</span>
+                            <span class="header-cargo">Cargo</span>
+                            <span class="header-abono">Abono</span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta">Préstamo C/P</span>
+                            <span class="cargo-monto">$10,000</span>
+                            <span class="abono-monto"></span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta indent">Préstamo L/P</span>
+                            <span class="cargo-monto"></span>
+                            <span class="abono-monto">$10,000</span>
+                        </div>
+                    </div>
+                    <!-- --- FIN DE CAMBIOS --- -->
+                </div>
+            </li>
+
+            <li class="card">
+                <div class="formula">
+                    <!-- --- INICIO DE CAMBIOS (Typo fix) --- -->
+                    <span class="disminuye simb">&darr;</span> Patrimonio (Capital) = <span class="disminuye simb">&darr;</span> Activo (Abono)
+                    <!-- --- FIN DE CAMBIOS --- -->
+                </div>
+                <div class="ejemplo">
+                    <strong>Ej:</strong> Retiro de capital (reembolso) a un socio.
+                    <!-- --- INICIO DE CAMBIOS --- -->
+                    <div class="asiento">
+                        <div class="asiento-header">
+                            <span class="cuenta">Cuenta</span>
+                            <span class="header-cargo">Cargo</span>
+                            <span class="header-abono">Abono</span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta">Capital Social</span>
+                            <span class="cargo-monto">$5,000</span>
+                            <span class="abono-monto"></span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta indent">Bancos</span>
+                            <span class="cargo-monto"></span>
+                            <span class="abono-monto">$5,000</span>
+                        </div>
+                    </div>
+                    <!-- --- FIN DE CAMBIOS --- -->
+                </div>
+            </li>
+        </ul>
+
+        <!-- ================================================== -->
+        <!-- 2. HECHOS MODIFICATIVOS -->
+        <!-- ================================================== -->
+        <h2>2. Hechos Modificativos (Afectan Resultados)</h2>
+        <p>Aumentan o disminuyen el Patrimonio Neto a través de Ingresos o Gastos.</p>
+
+        <h3>A. Modificativos Aumentativos (Ingresos / Ganancias)</h3>
+        <ul class="combinaciones-grid">
+            <li class="card">
+                <div class="formula">
+                    <span class="aumenta simb">&uarr;</span> Activo (Cargo) = <span class="aumenta simb">&uarr;</span> Patrimonio (Ingreso)
+                </div>
+                <div class="ejemplo">
+                    <strong>Ej:</strong> Venta de un servicio al contado.
+                    <!-- --- INICIO DE CAMBIOS --- -->
+                    <div class="asiento">
+                        <div class="asiento-header">
+                            <span class="cuenta">Cuenta</span>
+                            <span class="header-cargo">Cargo</span>
+                            <span class="header-abono">Abono</span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta">Bancos</span>
+                            <span class="cargo-monto">$1,500</span>
+                            <span class="abono-monto"></span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta indent">Ingresos por Servicios</span>
+                            <span class="cargo-monto"></span>
+                            <span class="abono-monto">$1,500</span>
+                        </div>
+                    </div>
+                    <!-- --- FIN DE CAMBIOS --- -->
+                </div>
+            </li>
+            <li class="card">
+                <div class="formula">
+                    <span class="disminuye simb">&darr;</span> Pasivo (Cargo) = <span class="aumenta simb">&uarr;</span> Patrimonio (Ingreso)
+                </div>
+                <div class="ejemplo">
+                    <strong>Ej:</strong> Un proveedor nos perdona (condona) una deuda.
+                    <!-- --- INICIO DE CAMBIOS --- -->
+                    <div class="asiento">
+                        <div class="asiento-header">
+                            <span class="cuenta">Cuenta</span>
+                            <span class="header-cargo">Cargo</span>
+                            <span class="header-abono">Abono</span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta">Proveedores</span>
+                            <span class="cargo-monto">$500</span>
+                            <span class="abono-monto"></span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta indent">Otros Ingresos</span>
+                            <span class="cargo-monto"></span>
+                            <span class="abono-monto">$500</span>
+                        </div>
+                    </div>
+                    <!-- --- FIN DE CAMBIOS --- -->
+                </div>
+            </li>
+        </ul>
+
+        <h3>B. Modificativos Diminutivos (Gastos / Pérdidas)</h3>
+        <ul class="combinaciones-grid">
+            <li class="card">
+                <div class="formula">
+                    <span class="disminuye simb">&darr;</span> Patrimonio (Gasto) = <span class="disminuye simb">&darr;</span> Activo (Abono)
+                </div>
+                <div class="ejemplo">
+                    <strong>Ej:</strong> Pago de la renta del mes con transferencia.
+                    <!-- --- INICIO DE CAMBIOS --- -->
+                    <div class="asiento">
+                        <div class="asiento-header">
+                            <span class="cuenta">Cuenta</span>
+                            <span class="header-cargo">Cargo</span>
+                            <span class="header-abono">Abono</span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta">Gasto por Renta</span>
+                            <span class="cargo-monto">$3,000</span>
+                            <span class="abono-monto"></span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta indent">Bancos</span>
+                            <span class="cargo-monto"></span>
+                            <span class="abono-monto">$3,000</span>
+                        </div>
+                    </div>
+                    <!-- --- FIN DE CAMBIOS --- -->
+                </div>
+            </li>
+            <li class="card">
+                <div class="formula">
+                    <span class="disminuye simb">&darr;</span> Patrimonio (Gasto) = <span class="aumenta simb">&uarr;</span> Pasivo (Abono)
+                </div>
+                <div class="ejemplo">
+                    <strong>Ej:</strong> Recibir la factura de luz (gasto) que se pagará después.
+                    <!-- --- INICIO DE CAMBIOS --- -->
+                    <div class="asiento">
+                        <div class="asiento-header">
+                            <span class="cuenta">Cuenta</span>
+                            <span class="header-cargo">Cargo</span>
+                            <span class="header-abono">Abono</span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta">Gasto Suministros</span>
+                            <span class="cargo-monto">$700</span>
+                            <span class="abono-monto"></span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta indent">Acreedores Diversos</span>
+                            <span class="cargo-monto"></span>
+                            <span class="abono-monto">$700</span>
+                        </div>
+                    </div>
+                    <!-- --- FIN DE CAMBIOS --- -->
+                </div>
+            </li>
+        </ul>
+
+        <!-- ================================================== -->
+        <!-- 3. HECHOS MIXTOS -->
+        <!-- ================================================== -->
+        <h2>3. Hechos Mixtos (Combinados)</h2>
+        <p>Combinan un hecho permutativo y uno modificativo en una sola transacción.</p>
+        <ul class="combinaciones-grid">
+            <li class="card">
+                <div class="formula">
+                    <span class="cargo">&darr; Pasivo (Capital)</span><br>
+                    <span class="cargo">&darr; Patrimonio (Gasto Interés)</span><br>
+                    <span class="abono">= &darr; Activo (Pago Total)</span>
+                </div>
+                <div class="ejemplo">
+                    <strong>Ej:</strong> Pago de una cuota de préstamo que incluye capital (permutativo) e intereses (modificativo).
+                    <!-- --- INICIO DE CAMBIOS --- -->
+                    <div class="asiento">
+                        <div class="asiento-header">
+                            <span class="cuenta">Cuenta</span>
+                            <span class="header-cargo">Cargo</span>
+                            <span class="header-abono">Abono</span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta">Préstamo Bancario</span>
+                            <span class="cargo-monto">$800</span>
+                            <span class="abono-monto"></span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta">Gasto Intereses</span>
+                            <span class="cargo-monto">$200</span>
+                            <span class="abono-monto"></span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta indent">Bancos</span>
+                            <span class="cargo-monto"></span>
+                            <span class="abono-monto">$1,000</span>
+                        </div>
+                    </div>
+                    <!-- --- FIN DE CAMBIOS --- -->
+                </div>
+            </li>
+            <li class="card">
+                <div class="formula">
+                    <span class="cargo">&uarr; Activo (Banco)</span><br>
+                    <span class="abono">= &uarr; Patrimonio (Ingreso Venta)</span><br>
+                    <span class="abono">= &uarr; Pasivo (IVA por Pagar)</span>
+                </div>
+                <div class="ejemplo">
+                    <strong>Ej:</strong> Venta de un servicio de contado más IVA (16%).
+                    <!-- --- INICIO DE CAMBIOS --- -->
+                    <div class="asiento">
+                        <div class="asiento-header">
+                            <span class="cuenta">Cuenta</span>
+                            <span class="header-cargo">Cargo</span>
+                            <span class="header-abono">Abono</span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta">Bancos</span>
+                            <span class="cargo-monto">$1,160</span>
+                            <span class="abono-monto"></span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta indent">Ingresos por Servicios</span>
+                            <span class="cargo-monto"></span>
+                            <span class="abono-monto">$1,000</span>
+                        </div>
+                        <div class="asiento-linea">
+                            <span class="cuenta indent">IVA por Pagar</span>
+                            <span class="cargo-monto"></span>
+                            <span class="abono-monto">$160</span>
+                        </div>
+                    </div>
+                    <!-- --- FIN DE CAMBIOS --- -->
+                </div>
+            </li>
+        </ul>
+
+    </div>
+
+    <!-- --- INICIO DE CAMBIOS --- -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Seleccionar todas las tarjetas
+            const cards = document.querySelectorAll('.card');
+
+            cards.forEach(card => {
+                // Añadir atributos de accesibilidad
+                card.setAttribute('tabindex', '0');
+                card.setAttribute('role', 'button');
+                
+                // Manejador de clic
+                card.addEventListener('click', function() {
+                    toggleEjemplo(this);
+                });
+
+                // Manejador de teclado (Enter/Space)
+                card.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault(); // Evita scroll con la barra espaciadora
+                        toggleEjemplo(this);
+                    }
+                });
+            });
+
+            function toggleEjemplo(cardElement) {
+                // Encontrar el elemento 'ejemplo' dentro de esta tarjeta
+                const ejemplo = cardElement.querySelector('.ejemplo');
+                
+                if (ejemplo) {
+                    // Alternar la clase 'visible' en el ejemplo
+                    ejemplo.classList.toggle('visible');
+                    // Alternar la clase 'abierto' en la tarjeta (para el texto del '::after')
+                    cardElement.classList.toggle('abierto');
+                }
+            }
+        });
+    </script>
+    <!-- --- FIN DE CAMBIOS --- -->
+
+</body>
+</html>
